@@ -10,7 +10,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getNumber()
+    public function getNumber(): ?string
     {
         return $this->getData(static::NUMBER);
     }
@@ -26,7 +26,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getCompanyName()
+    public function getCompanyName(): ?string
     {
         return $this->getData(static::COMPANY_NAME);
     }
@@ -42,7 +42,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getStreetName()
+    public function getStreetName(): ?string
     {
         return $this->getData(static::STREET_NAME);
     }
@@ -58,7 +58,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getZipCode()
+    public function getZipCode(): ?string
     {
         return $this->getData(static::ZIP_CODE);
     }
@@ -74,7 +74,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getCity()
+    public function getCity(): ?string
     {
         return $this->getData(static::CITY);
     }
@@ -90,7 +90,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getCountryCode()
+    public function getCountryCode(): ?string
     {
         return $this->getData(static::COUNTRY_CODE);
     }
@@ -106,7 +106,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getLongitude()
+    public function getLongitude(): ?string
     {
         return $this->getData(static::LONGITUDE);
     }
@@ -122,7 +122,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getLatitude()
+    public function getLatitude(): ?string
     {
         return $this->getData(static::LATITUDE);
     }
@@ -138,7 +138,7 @@ class ParcelShop extends DataObject implements ParcelShopInterface
     /**
      * @inheritDoc
      */
-    public function getOpeningHours()
+    public function getOpeningHours(): ?string
     {
         return $this->getData(static::OPENING_HOURS);
     }

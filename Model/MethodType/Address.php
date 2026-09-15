@@ -25,11 +25,9 @@ class Address implements MethodTypeHandlerInterface
     }
 
     /**
-     * @param CartInterface $quote
-     * @param OrderInterface $order
-     * @return void
+     * @inheritDoc
      */
-    public function saveOrderInformation(CartInterface $quote, OrderInterface $order)
+    public function saveOrderInformation(CartInterface $quote, OrderInterface $order): bool
     {
         return true;
     }

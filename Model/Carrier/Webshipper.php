@@ -8,26 +8,27 @@ use Magento\Framework\App\Area;
 use Magento\Framework\App\CacheInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ObjectManager;
+use Magento\Framework\DataObject;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Framework\View\Asset\Repository;
 use Magento\Quote\Api\Data\ShippingMethodInterface;
-use Magento\Quote\Model\Quote\Item;
-use Wexo\IntegrationBase\Api\Adapter\Magento\ProductRepositoryInterface;
-use Wexo\Shipping\Api\Data\RateInterface;
-use Wexo\Shipping\Api\Data\RateInterfaceFactory;
 use Magento\Quote\Model\Quote\Address\RateRequest;
 use Magento\Quote\Model\Quote\Address\RateResult\ErrorFactory;
 use Magento\Quote\Model\Quote\Address\RateResult\Method;
 use Magento\Quote\Model\Quote\Address\RateResult\MethodFactory;
+use Magento\Quote\Model\Quote\Item;
+use Magento\Shipping\Model\Rate\Result;
 use Magento\Shipping\Model\Rate\ResultFactory;
 use Magento\Store\Model\StoreManagerInterface;
 use Psr\Log\LoggerInterface;
+use Wexo\IntegrationBase\Api\Adapter\Magento\ProductRepositoryInterface;
 use Wexo\Shipping\Api\Carrier\MethodTypeHandlerInterface;
+use Wexo\Shipping\Api\Data\RateInterface;
+use Wexo\Shipping\Api\Data\RateInterfaceFactory;
 use Wexo\Shipping\Model\Carrier\AbstractCarrier;
 use Wexo\Shipping\Model\Rate;
 use Wexo\Shipping\Model\RateManagement;
 use Wexo\Webshipper\Api\Carrier\WebshipperInterface;
-use Wexo\Webshipper\Api\Data\ParcelShopInterface;
 use Wexo\Webshipper\Model\Api;
 use Wexo\Webshipper\Model\Config;
 
@@ -62,7 +63,7 @@ class Webshipper extends AbstractCarrier implements WebshipperInterface
      */
     private $storeManager;
     /**
-     * @var CacheInterface 
+     * @var CacheInterface
      */
     protected $cache;
 
@@ -76,7 +77,7 @@ class Webshipper extends AbstractCarrier implements WebshipperInterface
         ErrorFactory $rateErrorFactory,
         LoggerInterface $logger,
         RateManagement $rateManagement,
-        MethodFactory $methodFactory,
+        protected MethodFactory $methodFactory,
         ResultFactory $resultFactory,
         Repository $assetRepository,
         StoreManagerInterface $storeManager,
@@ -86,7 +87,7 @@ class Webshipper extends AbstractCarrier implements WebshipperInterface
         Session $customerSession,
         CacheInterface $cache,
         \Magento\Checkout\Model\Session $checkoutSession,
-        MethodTypeHandlerInterface $defaultMethodTypeHandler = null,
+        ?MethodTypeHandlerInterface $defaultMethodTypeHandler = null,
         array $methodTypeHandlers = [],
         array $data = []
     ) {
@@ -172,8 +173,11 @@ class Webshipper extends AbstractCarrier implements WebshipperInterface
         return $this->webshipperApi;
     }
 
-    public function getImageUrl(ShippingMethodInterface $shippingMethod, $rate, $typeHandler)
-    {
+    public function getImageUrl(
+        ShippingMethodInterface $shippingMethod,
+        \Magento\Quote\Model\Quote\Address\Rate $rate,
+        string|null $typeHandler
+    ): mixed {
         if (isset(static::$logos[$shippingMethod->getMethodCode()])) {
             if ($this->config->showCarrierLogo()) {
                 return static::$logos[$shippingMethod->getMethodCode()];
@@ -186,7 +190,7 @@ class Webshipper extends AbstractCarrier implements WebshipperInterface
         ])->getUrl();
     }
 
-    public function collectRates(RateRequest $request)
+    public function collectRates(RateRequest $request): bool|DataObject|Result|null
     {
         $this->_logger->debug('Webshipper collectRates');
         $result = parent::collectRates($request);
@@ -239,20 +243,18 @@ class Webshipper extends AbstractCarrier implements WebshipperInterface
     }
 
     /**
-     * @param RateInterface $rate
-     * @return string
+     * @inheritDoc
      */
-    public function makeMethodCode(RateInterface $rate)
+    public function makeMethodCode(RateInterface $rate): string
     {
         $dropPointIndicator = $rate->getMethodType() === 'parcelshop' ? '1' : '0';
         return "{$rate->getId()}_{$dropPointIndicator}";
     }
 
     /**
-     * @param string $method
-     * @return mixed
+     * @inheritDoc
      */
-    public function getMethodTypeByMethod(string $method)
+    public function getMethodTypeByMethod(string $method): string
     {
         $methodType = explode('_', $method)[1];
         return $methodType === '1' ? 'parcelshop' : 'address';
