@@ -201,10 +201,10 @@ class Api
 
     /**
      * @param callable $func
-     * @param callable $transformer
+     * @param callable|null $transformer
      * @return mixed
      */
-    public function request(callable $func, callable $transformer = null)
+    public function request(callable $func, ?callable $transformer = null)
     {
         try {
             /** @var Response $response */
@@ -490,8 +490,8 @@ class Api
         $tableName = $this->resourceConnection->getTableName('webshipper');
 
         $query = "
-            INSERT INTO $tableName (order_id, increment_id, webshipper_id, state, message, created_at) 
-            VALUES (:order_id, :increment_id, :webshipper_id, :message, :state, NOW()) 
+            INSERT INTO $tableName (order_id, increment_id, webshipper_id, state, message, created_at)
+            VALUES (:order_id, :increment_id, :webshipper_id, :message, :state, NOW())
             ON DUPLICATE KEY UPDATE state = :state, updated_at = NOW(), message = CONCAT(:message, ' | ', message)
         ";
         $binds = [

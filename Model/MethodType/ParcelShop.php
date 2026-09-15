@@ -65,13 +65,12 @@ class ParcelShop extends AbstractParcelShop implements MethodTypeHandlerInterfac
     {
         return 'parcelshop';
     }
-    
+
     /**
-     * @param CartInterface $quote
-     * @param OrderInterface $order
+     * @inheritDoc
      * @throws LocalizedException
      */
-    public function saveOrderInformation(CartInterface $quote, OrderInterface $order)
+    public function saveOrderInformation(CartInterface $quote, OrderInterface $order): bool
     {
         $shippingData = $this->jsonSerializer->unserialize($order->getData('wexo_shipping_data'));
 
@@ -84,7 +83,7 @@ class ParcelShop extends AbstractParcelShop implements MethodTypeHandlerInterfac
         $this->dataObjectHelper->populateWithArray($parcelShop, $shippingData['parcelShop'], $this->parcelShopClass);
 
         if ($parcelShop->getNumber()) {
-            
+
             $shippingData['shipping_address'] = $order->getShippingAddress()->getData();
             $order->setData('wexo_shipping_data', $this->jsonSerializer->serialize($shippingData));
 
