@@ -2,7 +2,7 @@
   "name": "wexo/module-webshipper",
   "description": "Webshipper Magento2 Module",
   "require": {
-    "wexo/module-shipping": "*"
+    "wexo/module-shipping": "^3.0"
   },
   "type": "magento2-module",
   "license": "proprietary",
