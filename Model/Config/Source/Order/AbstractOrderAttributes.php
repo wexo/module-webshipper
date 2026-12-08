@@ -44,7 +44,8 @@ class AbstractOrderAttributes implements \Magento\Framework\Data\OptionSourceInt
         //     ];
         // }
 
-        $salesOrder = $this->resourceConnection->getConnection()->describeTable('sales_order');
+        $tableName = $this->resourceConnection->getTableName('sales_order');
+        $salesOrder = $this->resourceConnection->getConnection()->describeTable($tableName);
         foreach (array_keys($salesOrder) as $attribute) {
             $human = str_replace('_', ' ', $attribute ?? '');
             $human = ucwords($human);
